@@ -164,7 +164,7 @@ function isCodeFenceLine(text: string) {
 }
 
 function isHorizontalRule(text: string) {
-  return /^ {0,3}([-*_])(?:\s*\1){2,}\s*$/.test(text)
+  return /^ {0,3}([-=*_])(?:\s*\1){2,}\s*$/.test(text)
 }
 
 function isTableSeparatorLine(text: string) {
@@ -342,7 +342,9 @@ function sanitizeInline(text: string, settings: SanitizerSettings) {
         .replace(/&/g, " and ")
         .replace(/(?:->|=>)/g, " to ")
         .replace(/[<>]/g, " ")
-        .replace(/[`]/g, " "),
+        .replace(/[`]/g, " ")
+        .replace(/\*+/g, " ")
+        .replace(/~+/g, " "),
       settings,
     ),
   )
@@ -527,6 +529,7 @@ export class SpeechSanitizer {
     const withoutPrefixes = stripLinePrefixes(line)
     if (!withoutPrefixes) return ""
     if (isHorizontalRule(withoutPrefixes)) return ""
+    if (/^[\s\-=*_~|+]+$/.test(withoutPrefixes)) return ""
 
     const heading = withoutPrefixes.match(/^#{1,6}\s+(.+?)\s*#*$/)
     if (heading) return ensureSentence(`Heading, ${sanitizeInline(heading[1], this.settings)}`)

@@ -100,6 +100,22 @@ describe("sanitizeSpeechText", () => {
     )
   })
 
+  it("strips dangling unmatched bold markers", () => {
+    expect(sanitizeSpeechText("Fix ** the bug")).toBe("Fix the bug.")
+  })
+
+  it("strips a single stray asterisk", () => {
+    expect(sanitizeSpeechText("See *emphasis without close")).toBe("See emphasis without close.")
+  })
+
+  it("drops equals sign horizontal rules", () => {
+    expect(sanitizeSpeechText("Intro\n=====\nBody")).toBe("Intro.\nBody.")
+  })
+
+  it("drops mixed separator-only lines", () => {
+    expect(sanitizeSpeechText("A\n- = - = -\nB")).toBe("A.\nB.")
+  })
+
   it("sanitizes a broad markdown sample", () => {
     const markdown = `# 1. Main Heading
 
